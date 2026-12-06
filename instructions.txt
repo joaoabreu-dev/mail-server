@@ -42,3 +42,48 @@ encaminha o email para o cliente de email do utilizador.                        
                                                                                        |                         |
                                                                                        |-------------------------|
 Num servidor de email, o servidor é sempre o primeiro a falar. O cliente conecta-se por TCP, mas é o servidor quem envia o primeiro "olá". Esta primeira mensagem tem o formato: 220 mail.example.com ESMTP
+
+O protocolo (SMTP) exige que o servidor aceite a responsabilidade de entregar a mensagem ou reportar o erro propriamente.
+
+A partir do momento em que o canal de transmissão está estabelecido e o handshake inicial completo, o client SMTP geralmente inicia a transação de email. Esta transação consiste de uma série de comandos que especificam a origem e destino do email e a transmissão do conteúdo da mensagem em si. Quando uma mensagem é enviada para vários destinatários, este protocolo promove a transmissão de apenas 1 cópia dos dados para todos os destinatários no mesmo domínio ou mesmo servidor intermediário.
+
+O servidor responde a cada comando com uma resposta. As respostas devem indicar que o comando foi aceite, que mais comandos são esperados, ou que um erro temporarío ou permanente existe. 
+
+Após uma mensagem de email ser transmitida, o cliente pode pedir o encerramento da conexão ou iniciar outra transação de email.
+
+Um cliente SMTP pode sar também a conexão para um servidor SMTP para serviços auxiliares, como a validação de um endereço de email ou a obtenção dos endereços dos subscritores de uma lista de e-mails.
+
+* Mailing List é um endereço coletivo, por exemplo equipa@exemplo.pt que distribui mensagens pelos membros inscritos. 
+
+Embora a referência atual do protocolo utilize o comando EHLO, para fins de compatibilidade com versões anteriores, todos os servidores e clientes SMTP devem ter ainda suporte ao original HELO. 
+
+SMTP transporta um Mail Object. Um Mail Object consiste num envelope e conteúdo. Um envelope consiste numa série de unidades do protocol SMTP. Estes consistem num endereço de origem (para o qual relatórios de erro devem ser enviados), um ou mais endereços de destinatário(s), e, opcionalmente, material de extensões do protocolo.
+
+Após o cliente enviar o comando DATA e o servidor responder com 354, o cliente envia o conteúdo do email em si. Este segue o seguinte formato: 
+    [Cabeçalhos]
+    Subject: Email from me
+    From: me@email.com
+    To: you@email.com
+    [Linha vazia]
+
+    [Mensagem do email]
+    Hi, this is an email from me to you.
+    
+    [Fim da mensagem (ponto final)]
+    .
+
+Atualmente a terminologia correta é SMTP client e SMTP server, ao contrario da antiga "remitente" e "destinatário", de forma a incluir também servidores que atuam como remetente no caso de reencaminhamento de emails.
+
+Hosts são sistemas de computadores ligados à Internet, ou, em alguns casos, uma rede privada TCP/IP e que suporta o protocolo SMTP. Hosts também são conhecidos. Hosts são conhecidos por nomes e não devem ser identificados por endereços númericos. 
+
+Um nome de domínio tem de ser completo e totalmente qualificado (geralmente denominado como "FQDN"). Um nome de domínio que não se encontra no formato FQDN não é nada mais que um apelido local. Apelidos locais NÂO devem aparecer em nenhum transação SMTP.
+
+Apenas nomes totalmente qualificados e resolvíveis (FQDNs) são permitidos quando nomes de domínios são utilizados no SMTP. Em outras palavras, apenas nomes de dóminios que posem ser resolvíveis para MX RRs ou endereços RRs. 
+
+Sessões de SMTP são com estado, onde ambas as partes cuidadosamente mantém uma visão comum do estado atual da transação. 
+
+Comandos SMTP e dados de mensagens (caso nao sejam alterados por extensos), são enviados pelo canal de transmssão no formato de linhas. Uma resposta SMTP é um reconhecimento (positivo ou negativo), enviado também em linhas em reposta a um comando. A forma geral de uma resposta é um codigo numerico que indica um erro ou sucesso geralmente seguido por uma string de texto.
+
+Todas as linhas devem terminar /r/n. 
+
+
