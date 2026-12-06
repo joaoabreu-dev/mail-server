@@ -1,0 +1,44 @@
+
+ --- Mail Server ---
+
+Mail server utiliza o protocolo SMTP para comunicar como outros servidores
+
+Um MX Record é um registo DNS que indica o servidor de email responsável por servir um determinado dominio
+
+SPF (Sender Policy Framework) é um protocolo de autenticação de email para permite a um dono de domínio publicar uma lista de IPs e servidores de email autorizados para enviar emails em nome do dominio.
+
+DKIM (DomainKeys Identified Mail) é um método de autenticação de email que adiciona uma assinatura digital escondida para emails de saída para os servidores destinatários possam validar o domínio do remetente e confirmar que a mensagem não foi alterado em trânsito.
+
+DMARC (Domain-based Message Authentication, Reporting, and Conformance) é um protocolo de autenticação de email que ajuda a bloquear spoofing de email e phishing ao informar servidores destinatários como lidar com mensagens que afirmar vir do meu domíninio. 
+
+ -- Principais componentes de um servidor de email: -- 
+    - MSA (Mail Submission Agent): aceita email de saída de um cliene de email (também conhecido como Mail User Agent) e passa-o para o Mail Transfer Agent (MTA). Normalmente, o MSA executa também processos iniciais e verifica se o email está propriamente formatado e preparado para entrega.
+    - MTA (Mail Transfer Agent): responsável pelo roteamento de emails do servidor de emails de um remetente para o servidor do destinatário.
+    - MDA (Mail Delivery Agent): Recebe os emails vindos de um MTA e guarda-os no armazenamento do servidor até que o destinatário os acede através de um cliente de email.
+
+ -- Protocolos de Email -- 
+    - SMTP (Simple Mail Transfer Protocol): Um protocolo usado para o envio e retransmissão de emails a serem enviados pelo MUA (Mail User Agent)  do remetente para o servidor de email do destinatário.
+    - POP3 (Post Office Protocol version 3): Um protocolo utilizado para a recuperação de emails num servidor. Funciona ao descarregar os emails do servidor para o dispositivo e removendo-o do servidor.
+    - IMAP (Internet Message Access Protocol): Um protocolo para a recuperação de emails num servidor que ao contrário do POP3, mantém os emails no servidor possibilitando o acesso à caixa de entrada a partir de vários disposiivos. 
+
+ -- Componentes complementares de um servidor de email --
+    - Message Store: Um repositório central num servidor de emails para o armazenamento dos emails enviados e recebidos. Geralmente acompanhado de uma pesquisa avançada, acesso offline, arquivamento, e mecânicas de escalabilidade.
+    - Mail queue: Um area de espera onde emails que aguardam serem processados pelo MTA ficam guardados temporariamente caso não consigam ser enviados de imediato para nova tentativa posteriormente. 
+    - Anti-spam filters: Software que faz varredura dos emails que entram e saiem à procura de conteúdo de spam.
+    - Anti-virus scanners: Similar ao anterior, mas efetua varreduras à procura de software malicioso.
+    - Advanced mail filtering software: Capacidades de filtragem de email melhoradas baseada num critério específico, como email do remetente, keywords, etc. 
+
+|-----------------------|         |--------Sender's email server------|          |-------Receiver's email server-------|
+|                       |         |    |-----|    |-----|    |-----|  |          |    |-----|    |-----|    |-----|    |
+| Sender's email client | ------- |    | MSA | -- | MTA |    | MDA |  |  ------- |    | MSA |    | MTA | -- | MDA |    |
+|                       |         |    |-----|    |-----|    |-----|  |          |    |-----|    |-----|    |-----|    |
+|-----------------------|         |-----------------------------------|          | ------------------------------------|
+                                                                                                    |
+1. O cliente do remetente envia o email para o MSA no servidor que reencaminha o email para o MTA   |
+2. O MTA do servidor do cliente envia o email para o MTA do servidor do destinatário                |
+3. O MTA do servidor do destinatário encaminha o email para o seu MDA que por sua vez  |-------------------------|
+encaminha o email para o cliente de email do utilizador.                               |                         |
+                                                                                       | Receiver's email client |
+                                                                                       |                         |
+                                                                                       |-------------------------|
+Num servidor de email, o servidor é sempre o primeiro a falar. O cliente conecta-se por TCP, mas é o servidor quem envia o primeiro "olá". Esta primeira mensagem tem o formato: 220 mail.example.com ESMTP
