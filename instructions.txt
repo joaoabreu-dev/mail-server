@@ -86,4 +86,8 @@ Comandos SMTP e dados de mensagens (caso nao sejam alterados por extensos), são
 
 Todas as linhas devem terminar /r/n. 
 
+Comandos e respostas SMTP tem uma sintaxe rígida. Todos os comandos começam com um verbo de instrução. Todas as respostas começam com um um código numérico de três dígitos. 
+
+A local-part de um endereço, ou seja, a parte antes do @ deve ser sempre tratada como case-sensitive. 
+
 
