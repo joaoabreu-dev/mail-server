@@ -9,24 +9,24 @@ SPF (Sender Policy Framework) é um protocolo de autenticação de email para pe
 
 DKIM (DomainKeys Identified Mail) é um método de autenticação de email que adiciona uma assinatura digital escondida para emails de saída para os servidores destinatários possam validar o domínio do remetente e confirmar que a mensagem não foi alterado em trânsito.
 
-DMARC (Domain-based Message Authentication, Reporting, and Conformance) é um protocolo de autenticação de email que ajuda a bloquear spoofing de email e phishing ao informar servidores destinatários como lidar com mensagens que afirmar vir do meu domíninio. 
+DMARC (Domain-based Message Authentication, Reporting, and Conformance) é um protocolo de autenticação de email que ajuda a bloquear spoofing de email e phishing ao informar servidores destinatários como lidar com mensagens que afirmar vir do meu domíninio.
 
- -- Principais componentes de um servidor de email: -- 
+ -- Principais componentes de um servidor de email: --
     - MSA (Mail Submission Agent): aceita email de saída de um cliene de email (também conhecido como Mail User Agent) e passa-o para o Mail Transfer Agent (MTA). Normalmente, o MSA executa também processos iniciais e verifica se o email está propriamente formatado e preparado para entrega.
     - MTA (Mail Transfer Agent): responsável pelo roteamento de emails do servidor de emails de um remetente para o servidor do destinatário.
     - MDA (Mail Delivery Agent): Recebe os emails vindos de um MTA e guarda-os no armazenamento do servidor até que o destinatário os acede através de um cliente de email.
 
- -- Protocolos de Email -- 
+ -- Protocolos de Email --
     - SMTP (Simple Mail Transfer Protocol): Um protocolo usado para o envio e retransmissão de emails a serem enviados pelo MUA (Mail User Agent)  do remetente para o servidor de email do destinatário.
     - POP3 (Post Office Protocol version 3): Um protocolo utilizado para a recuperação de emails num servidor. Funciona ao descarregar os emails do servidor para o dispositivo e removendo-o do servidor.
-    - IMAP (Internet Message Access Protocol): Um protocolo para a recuperação de emails num servidor que ao contrário do POP3, mantém os emails no servidor possibilitando o acesso à caixa de entrada a partir de vários disposiivos. 
+    - IMAP (Internet Message Access Protocol): Um protocolo para a recuperação de emails num servidor que ao contrário do POP3, mantém os emails no servidor possibilitando o acesso à caixa de entrada a partir de vários disposiivos.
 
  -- Componentes complementares de um servidor de email --
     - Message Store: Um repositório central num servidor de emails para o armazenamento dos emails enviados e recebidos. Geralmente acompanhado de uma pesquisa avançada, acesso offline, arquivamento, e mecânicas de escalabilidade.
-    - Mail queue: Um area de espera onde emails que aguardam serem processados pelo MTA ficam guardados temporariamente caso não consigam ser enviados de imediato para nova tentativa posteriormente. 
+    - Mail queue: Um area de espera onde emails que aguardam serem processados pelo MTA ficam guardados temporariamente caso não consigam ser enviados de imediato para nova tentativa posteriormente.
     - Anti-spam filters: Software que faz varredura dos emails que entram e saiem à procura de conteúdo de spam.
     - Anti-virus scanners: Similar ao anterior, mas efetua varreduras à procura de software malicioso.
-    - Advanced mail filtering software: Capacidades de filtragem de email melhoradas baseada num critério específico, como email do remetente, keywords, etc. 
+    - Advanced mail filtering software: Capacidades de filtragem de email melhoradas baseada num critério específico, como email do remetente, keywords, etc.
 
 |-----------------------|         |--------Sender's email server------|          |-------Receiver's email server-------|
 |                       |         |    |-----|    |-----|    |-----|  |          |    |-----|    |-----|    |-----|    |
@@ -47,19 +47,19 @@ O protocolo (SMTP) exige que o servidor aceite a responsabilidade de entregar a 
 
 A partir do momento em que o canal de transmissão está estabelecido e o handshake inicial completo, o client SMTP geralmente inicia a transação de email. Esta transação consiste de uma série de comandos que especificam a origem e destino do email e a transmissão do conteúdo da mensagem em si. Quando uma mensagem é enviada para vários destinatários, este protocolo promove a transmissão de apenas 1 cópia dos dados para todos os destinatários no mesmo domínio ou mesmo servidor intermediário.
 
-O servidor responde a cada comando com uma resposta. As respostas devem indicar que o comando foi aceite, que mais comandos são esperados, ou que um erro temporarío ou permanente existe. 
+O servidor responde a cada comando com uma resposta. As respostas devem indicar que o comando foi aceite, que mais comandos são esperados, ou que um erro temporarío ou permanente existe.
 
 Após uma mensagem de email ser transmitida, o cliente pode pedir o encerramento da conexão ou iniciar outra transação de email.
 
 Um cliente SMTP pode sar também a conexão para um servidor SMTP para serviços auxiliares, como a validação de um endereço de email ou a obtenção dos endereços dos subscritores de uma lista de e-mails.
 
-* Mailing List é um endereço coletivo, por exemplo equipa@exemplo.pt que distribui mensagens pelos membros inscritos. 
+* Mailing List é um endereço coletivo, por exemplo equipa@exemplo.pt que distribui mensagens pelos membros inscritos.
 
-Embora a referência atual do protocolo utilize o comando EHLO, para fins de compatibilidade com versões anteriores, todos os servidores e clientes SMTP devem ter ainda suporte ao original HELO. 
+Embora a referência atual do protocolo utilize o comando EHLO, para fins de compatibilidade com versões anteriores, todos os servidores e clientes SMTP devem ter ainda suporte ao original HELO.
 
 SMTP transporta um Mail Object. Um Mail Object consiste num envelope e conteúdo. Um envelope consiste numa série de unidades do protocol SMTP. Estes consistem num endereço de origem (para o qual relatórios de erro devem ser enviados), um ou mais endereços de destinatário(s), e, opcionalmente, material de extensões do protocolo.
 
-Após o cliente enviar o comando DATA e o servidor responder com 354, o cliente envia o conteúdo do email em si. Este segue o seguinte formato: 
+Após o cliente enviar o comando DATA e o servidor responder com 354, o cliente envia o conteúdo do email em si. Este segue o seguinte formato:
     [Cabeçalhos]
     Subject: Email from me
     From: me@email.com
@@ -68,26 +68,52 @@ Após o cliente enviar o comando DATA e o servidor responder com 354, o cliente 
 
     [Mensagem do email]
     Hi, this is an email from me to you.
-    
+
     [Fim da mensagem (ponto final)]
     .
 
 Atualmente a terminologia correta é SMTP client e SMTP server, ao contrario da antiga "remitente" e "destinatário", de forma a incluir também servidores que atuam como remetente no caso de reencaminhamento de emails.
 
-Hosts são sistemas de computadores ligados à Internet, ou, em alguns casos, uma rede privada TCP/IP e que suporta o protocolo SMTP. Hosts também são conhecidos. Hosts são conhecidos por nomes e não devem ser identificados por endereços númericos. 
+Hosts são sistemas de computadores ligados à Internet, ou, em alguns casos, uma rede privada TCP/IP e que suporta o protocolo SMTP. Hosts também são conhecidos. Hosts são conhecidos por nomes e não devem ser identificados por endereços númericos.
 
 Um nome de domínio tem de ser completo e totalmente qualificado (geralmente denominado como "FQDN"). Um nome de domínio que não se encontra no formato FQDN não é nada mais que um apelido local. Apelidos locais NÂO devem aparecer em nenhum transação SMTP.
 
-Apenas nomes totalmente qualificados e resolvíveis (FQDNs) são permitidos quando nomes de domínios são utilizados no SMTP. Em outras palavras, apenas nomes de dóminios que posem ser resolvíveis para MX RRs ou endereços RRs. 
+Apenas nomes totalmente qualificados e resolvíveis (FQDNs) são permitidos quando nomes de domínios são utilizados no SMTP. Em outras palavras, apenas nomes de dóminios que posem ser resolvíveis para MX RRs ou endereços RRs.
 
-Sessões de SMTP são com estado, onde ambas as partes cuidadosamente mantém uma visão comum do estado atual da transação. 
+Sessões de SMTP são com estado, onde ambas as partes cuidadosamente mantém uma visão comum do estado atual da transação.
 
 Comandos SMTP e dados de mensagens (caso nao sejam alterados por extensos), são enviados pelo canal de transmssão no formato de linhas. Uma resposta SMTP é um reconhecimento (positivo ou negativo), enviado também em linhas em reposta a um comando. A forma geral de uma resposta é um codigo numerico que indica um erro ou sucesso geralmente seguido por uma string de texto.
 
-Todas as linhas devem terminar /r/n. 
+Todas as linhas devem terminar /r/n.
 
-Comandos e respostas SMTP tem uma sintaxe rígida. Todos os comandos começam com um verbo de instrução. Todas as respostas começam com um um código numérico de três dígitos. 
+Comandos e respostas SMTP tem uma sintaxe rígida. Todos os comandos começam com um verbo de instrução. Todas as respostas começam com um um código numérico de três dígitos.
 
-A local-part de um endereço, ou seja, a parte antes do @ deve ser sempre tratada como case-sensitive. 
+A local-part de um endereço, ou seja, a parte antes do @ deve ser sempre tratada como case-sensitive.
 
+Inicialização de sessões
+Uma sessão de email (mail session) começa quando um cliente abre uma ligação ao servidor e o servidor responde com uma mensagem de abertura.
+A introdução, ou banner, podem incluir identificação do software e informação da versão, uma prática que permite um isolamento e reparação de problemas mais eficiente.
+
+O protocolo SMTP permite a um servidor recusar uma sessão permitindo de qualquer forma a ligação inicial, emitindo uma resposta de boas vindas com código 521 em vez de 220, NO ENTANTO, o servidor deve de igual forma aguardar que o comando QUIT seja enviado por parte do cliente, respondendo com "503 bad sequence of commands" para quaisquer comandos enviados.
+
+A partir do momento em que o servidor enviou o banner/greetings, é vez do cliente responder com o comando EHLO. Este comando, transporta informações do cliente e indica ao servidor que pode receber extensões, solicitando assim uma lista dos mesmos. No entanto, caso o cliente envie HELO em vez de EHLO, está na mesma a enviar as suas informações, no entanto, não tem compatibilidade com extensões e de tal forma, o servidor não deve enviar a resposta no formato EHLO. Por sua vez, caso o
+servidor não tenha compatibilidade com o comando EHLO o cliente deve também fazer fallback para o comando HELO.
+
+Uma transação de email começa sempre com o comando MAIL, cujo dá a informação do remetente. Seguem-se um ou vários comandos RCPT a informar o(s) destinatário(s). Então o comando DATA inicia a transferência do conteúdo do email e é terminado pelo indicar de término do correio.
+Transações de correio podem também ser terminadas pelo envio do comando RSET, o envio de um EHLO (ou do equivalente HELO) ou pelo comando QUIT. O comando QUIT termina não só a transação como fecha a ligação com o servidor.
+
+O primeiro passo do processo é o comando MAIL:
+    MAIL FROM:<reverse-path>[SP <mail-parameters>]<CRLF>
+Caso o reverse-path aceite, o servidor deve enviar uma notificação 250 OK. Caso haja algum erro, o servidor deve enviar uma mensagem a indicar caso o erro seja permanente (voltará a dar erro caso o cliente tente novamente o mesmo reverse-path), ou se é temporario (dá sucesso caso o cliente tente novamente).
+
+O próximo passo do processo são os comandos RCPT. Estes podem ser repetidos quantas vezes necessários.
+    RCPT TO:<forward-path> [SP <rcpt-parameters>] <CRLF>
+Caso o primeiro, ou único, argumento seja aceite, o servidor responde com 250 OK. Caso haja conhecimento de que o destinatário indicado não é acessível, por exemplo, no caso de não existir, deve ser retornado um erro 550, geralmente com uma string "no such user".
+Caso um comando RCPT seja recebido sem qualquer comando MAIL anterior, o pedido deve ser rejeitado com 503 "Bad sequence of commands".
+
+O terceiro passo do processo, é o comando DATA.
+    DATA <CRLF>
+Ao ser recebido, o servidor deve responder com 354 Intermediate e considera todas as linhas seguintes até (mas não incluindo), o indicado de termino de correspondência. Quando o fim do texto é devidamente recebido, o servidor retorna 205 OK.
+O indicador de fim é uma linha vazia com apenas um "."(hex 2E). Ou seja, a sequência de caracteres: <CRLF>.<CRLF>.
+O indicado de fim também indica ao servidor que a transação está confirmada e que deve agora processar os destinatários guardados e os dados do email. Se aceite, o servidor retorna com "205 OK".
 
