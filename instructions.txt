@@ -117,3 +117,61 @@ Ao ser recebido, o servidor deve responder com 354 Intermediate e considera toda
 O indicador de fim é uma linha vazia com apenas um "."(hex 2E). Ou seja, a sequência de caracteres: <CRLF>.<CRLF>.
 O indicado de fim também indica ao servidor que a transação está confirmada e que deve agora processar os destinatários guardados e os dados do email. Se aceite, o servidor retorna com "205 OK".
 
+Comandos SMTP são strings alfabéticas que se seguem do caracter <SP> caso seguidos por paramentros, ou <CRLF> caso contrário. Recetores SMTP devem reconhecer o caracter <SP> antes do <CRLF> para fins de interoperabilidade.
+
+Existem comandos especificados como não capazes de receber parametros. Alguns desses comandos são o RSET, DATA e QUIT. Os quais devem ser rejeitados como contendo sintaxe inválida caso esta regra seja violada.
+
+O primeiro comando a receber recebido é o EHLO. Este, ou o seu equivalente HELO, são o primeiro comando enviado pelo cliente após o greeting e vêm acompanhados de 1 parametro. Este paramentro, no caso do EHLO pode ser um domínio ou endereço literal, já a sua variante HELO permite apenas o domínio.
+Este comando tem a sintaxe:
+    ehlo = "EHLO" SP ( Domain / address-literal ) CRLF
+    helo = "HELO" SP ( Domain / address-literal ) CRLF
+
+Geralmente, a resposta ao comando ehlo será multi-linha. Cada linha contém uma palavra-chave e, opcionalmente, um ou mais parametros. Seguindo a sintaxe normal de respostas multi-linha, estas palavras-chave seguem o código 250 e um hífen, para todas exceto a ultima linha, e um código e um espaço para a última linha. A sintaxe para uma resposta positiva, usando a anotação ABNF é a seguinte:
+    ehlo-ok-rsp   = ("250" SP Domain [SP ehlo-greet] CRLF)
+                    / ("250-" Domain [SP ehlo-greet] CRLF
+                    *("250-", ehlo-line CRLF)
+                    "250" SP ehlo-line CRLF)
+
+    ehlo-greet   = 1*(%d0-9 / %d11-12 / %d14-127)
+                   ; string of any characters other than CR or LF
+
+    ehlo-line    = ehlo-keyword *(SP ehlo-param)
+
+    ehlo-keyword = (ALPHA / DIGIT) *(ALPHA / DIGIT / "-")
+                   ; additional syntax of ehlo-params depends on
+                   ; ehlo-keyword
+
+    ehlo-param   = 1*(%d33-126)
+                   ; any CHAR exluding <SP> and all
+                   ; control characters (US-ASCII 0-31 and 127
+                   ; inclusive)
+
+
+A resposta EHLO deve conter palavras-chave (e parametros associados se necessários) para todos os comandos não listados como "required".
+
+O segundo comando é o MAIL. A cláusula de argumentos contém um reverse-path e pode conter argumentos opcionais. Em geral, o comando pode ser apenas enviado quando não há transações de email ativas.
+O reverse-path consiste na caixa de email do remetente.
+Este comando limpa o buffer do reverse-path, forward-path e de dados do email e insere o reverse-path da sua cláusula de argumentos no buffer do reverse-path.
+No caso de terem sido negociadas extensões de serviço, o comando pode carregar também alguns parametros associados com uma extensão específica.
+A sintaxe deste comando é a que segue:
+    mail = "MAIL FROM:"Reverse-path
+                       [SP Mail-parameters] CRLF
+
+O terceiro comando é o RCPT. Vários destinatários sãos especificados ao chamar este comando várias vezes. A cláusula de argumento contém o forward-path e pode conter parametros opcionais.
+Este comando concatena o forward-path em parametro do buffer de forward-path.
+Visto servidores de email não serem obrigados a fazer relay de emails, caso um RCPT comando seja recebido com esse sentido, este pode ser rejeitado com o código 550, visto ser por um motivo de políticas do servidor.
+Caso o servidor determine que a mensagem enviada para a caixa de email do destinatário não pode ser entregue, deve ser retornado ou um código apropriado ou gerado uma notificação de não-entrega.
+Caso não seja possível entregar o email a mais do que 1 destinatário, deve ser enviada apenas uma notificação com todos os emails aos quais não foi possível entregar o email, ou uma notificação por email. Todas as notificação devem ser enviadas através do comando MAIL e devem ser sempre enviadas com o return path configurado como null.
+Caso tenham sido negociadas extensões de serviço, o comando pode conter paramentros opcionais associados a estas.
+A sintaxe deste comando é a que segue:
+    rcpt = "RCPT TO:"("<Postmaster@"Domain">"/"<Postmaster>" /
+                     Forward-path)[SP Rcpt-parameters] CRLF
+
+Nota: Ao contrário das regras comuns para local-parts, Postmaster deve ser tratado como case-sensitive.
+
+O comando seguinte é o DATA.
+Este comando é geralmente respondido com código 354 e trata todas as linhas seguintes, terminadas em <CRLF>, como dados do email do remetente. Este comando causa aos dados de email enviados serem guardados no buffer do email.
+Os dados do email terminam com uma linha vazia, composta apenas por um ".". Neste caso seria <CRLF>.<CRLF>, sendo o primeiro <CRLF> o fechador da linha anterior.
+
+
+

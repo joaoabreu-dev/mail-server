@@ -1,22 +1,19 @@
+
+use mail_server::server::Server;
+
 use std::{
-        net::{ TcpListener, TcpStream },
-        io::{ BufReader, prelude::* }        
-    };
+    error::Error
+};
 
-fn main() {
-    let listener = TcpListener::bind("127.0.0.1:4567").unwrap();
+fn main() -> Result<(), Box<dyn Error>> {
 
-    for stream in listener.incoming() {
-        let stream = stream.unwrap();
-        
-        println!("Connection Established");
+    dotenvy::dotenv()?;
+    
+    let mut server = Server::new();
 
-        handle_connection(stream);
-    }
+    server.start();
+
+    Ok(())
 }
 
-fn handle_connection(mut stream: TcpStream) {
-    let response = String::from("220 mail.example.com ESMTP\r\n");
 
-    stream.write_all(response.as_bytes()).unwrap();
-}
