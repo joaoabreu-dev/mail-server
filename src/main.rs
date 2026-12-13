@@ -7,12 +7,12 @@ use std::{
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
-
     dotenvy::dotenv()?;
     
-    let mut server = Server::new();
+    let address = env::var("ADDRESS").expect("ADDRESS not defined.");
+    let port = env::var("PORT").expect("PORT not defined.");
 
-    server.start();
+    let mut server = Server::new(port, address)?;
 
     Ok(())
 }
