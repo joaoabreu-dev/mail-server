@@ -2,7 +2,8 @@
 use mail_server::server::Server;
 
 use std::{
-    error::Error
+    error::Error,
+    env
 };
 
 fn main() -> Result<(), Box<dyn Error>> {

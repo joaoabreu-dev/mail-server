@@ -51,6 +51,8 @@ mod tests {
    
     #[test]
     fn test_server_start() {
+        dotenvy::dotenv().expect("Error");
+
         let mut server = Server::new();
 
         server.start();
