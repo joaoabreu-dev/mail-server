@@ -7,3 +7,4 @@ edition = "2021"
 
 [dependencies]
 dotenvy = "0.15.7"
+port_check = "0.3.0"

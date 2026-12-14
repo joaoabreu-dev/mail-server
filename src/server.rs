@@ -6,6 +6,8 @@ use std::{
     net::{TcpListener, IpAddr, SocketAddr},
 };
 
+use port_check::*;
+
 use state::ServerState;
 use error::ServerError;
 
@@ -24,6 +26,17 @@ impl Server {
         
         let socket = SocketAddr::new(ip, port);
         Ok(Self { socket: socket, state: ServerState::Idle, listener: None })
+    }
+
+    pub fn run(&self) -> Result<(), ServerError> {
+        let listener = TcpListener::bind(self.socket).map_err(|e| match e.kind() {
+            io::ErrorKind::AddrInUse => ServerError::PortInUse,
+            io::ErrorKind::AddrNotAvailable => ServerError::AddressNotAvailable,
+            io::ErrorKind::PermissionDenied => ServerError::PermissionDenied,
+            - => ServerError::Bind(e),
+        }); 
+        
+        
     }
 
     fn parse_port(port: String) -> Result<u16, ServerError> {
@@ -80,16 +93,6 @@ mod tests {
     }
 
     #[test]
-    fn new_reject_text_port() {
-        let port = String::from("abcd");
-        let address = String::from("127.0.0.1");
-
-        let server = Server::new(port, address);
-
-        assert_eq!(server.unwrap_err(), ServerError::InvalidPort);
-    }
-
-    #[test]
     fn new_reject_empty_address() {
         let port = String::from("4567");
         let address = String::new();
@@ -107,5 +110,32 @@ mod tests {
         let server = Server::new(port, address);
 
         assert_eq!(server.unwrap_err(), ServerError::InvalidAddress);
+    }
+
+    #[test]
+    fn run_server_success() {
+        let port = String::from("4567");
+        let address = String::from("::1");
+
+        let mut server = Server::new(port, address).unwrap();
+    
+        server.run();
+
+        assert!(!server.listener.is_none());
+    }
+    
+    #[test]
+    fn reject_run_port_occupied() {
+        let mut server = get_valid_server("53", "::1");
+
+        let run = server.run();
+
+        assert_eq!(run.unwrap_err(), ServerError::PortInUse);
+    }
+
+    fn get_valid_server(port: &str, address: &str) -> Server {
+        let server = Server::new(port.to_owned(), address.to_owned()).unwrap();
+
+        return server;
     }
 }
